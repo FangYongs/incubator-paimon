@@ -1,0 +1,478 @@
+paimon-core/src/test/java/org/apache/paimon/append/AppendOnlyWriterTest.java
+  1e5e423abdd0aa15 49,51,56-59,61,67,90,840-841,894-944 gitai:{"mixed_line_ranges":[{"Single":49},{"Single":902},{"Single":904},{"Range":[906,907]},{"Range":[912,915]},{"Range":[917,919]},{"Single":928},{"Single":931}],"operations":[{"operation_id":"6a0ae9b0d283ac2081e42ba4","tool_type":"agent","tool_id":"Edit","line_ranges":[{"Single":49},{"Single":51},{"Range":[56,59]},{"Single":61},{"Single":67},{"Single":90},{"Range":[840,841]},{"Range":[894,944]}]}]}
+paimon-core/src/test/java/org/apache/paimon/io/KeyValueFileReadWriteTest.java
+  1e5e423abdd0aa15 298-299 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a0ae9b0d283ac2081e42ba4","tool_type":"agent","tool_id":"Edit","line_ranges":[{"Range":[298,299]}]}]}
+paimon-core/src/main/java/org/apache/paimon/append/AppendOnlyWriter.java
+  1e5e423abdd0aa15 21,55,102-103,136-137,167,169-178,189-213,239-241,322 gitai:{"mixed_line_ranges":[{"Single":171},{"Single":173},{"Single":176},{"Range":[198,199]}],"operations":[{"operation_id":"6a0ae9b0d283ac2081e42ba4","tool_type":"agent","tool_id":"Edit","line_ranges":[{"Single":21},{"Single":55},{"Range":[102,103]},{"Range":[136,137]},{"Single":167},{"Range":[169,178]},{"Range":[189,213]},{"Range":[239,241]},{"Single":322}]}]}
+paimon-core/src/main/java/org/apache/paimon/utils/SinkWriter.java
+  1e5e423abdd0aa15 21-23,25,27,36-38,134-170,175,192,215,267-379 gitai:{"mixed_line_ranges":[{"Single":272},{"Range":[274,275]},{"Range":[283,284]},{"Single":287},{"Single":290},{"Single":296},{"Single":329},{"Range":[345,350]},{"Single":353},{"Single":355},{"Range":[357,367]},{"Single":372}],"operations":[{"operation_id":"6a0ae9b0d283ac2081e42ba4","tool_type":"agent","tool_id":"Edit","line_ranges":[{"Range":[21,23]},{"Single":25},{"Single":27},{"Range":[36,38]},{"Range":[134,170]},{"Single":175},{"Single":192},{"Single":215},{"Range":[267,379]}]}]}
+paimon-core/src/main/java/org/apache/paimon/operation/BaseAppendFileStoreWrite.java
+  1e5e423abdd0aa15 157-158 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a0ae9b0d283ac2081e42ba4","tool_type":"agent","tool_id":"Edit","line_ranges":[{"Range":[157,158]}]}]}
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "debadb41e111f5dda73e476c09244ff60a95ba46",
+  "prompts": {
+    "1e5e423abdd0aa15": {
+      "agent_id": {
+        "tool": "trae",
+        "id": "6a06f68c1324f4fea0715816",
+        "model": "Doubao-Seed-2.0-Code__dev"
+      },
+      "human_author": "FangYongs <zjureel@gmail.com>",
+      "messages": [],
+      "total_additions": 1665,
+      "total_deletions": 1369,
+      "accepted_lines": 278,
+      "overriden_lines": 48
+    }
+  },
+  "attestation_metadata": {
+    "paimon-core/src/main/java/org/apache/paimon/append/AppendOnlyWriter.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Single": 21
+          },
+          {
+            "Single": 55
+          },
+          {
+            "Range": [
+              102,
+              103
+            ]
+          },
+          {
+            "Range": [
+              136,
+              137
+            ]
+          },
+          {
+            "Single": 167
+          },
+          {
+            "Range": [
+              169,
+              178
+            ]
+          },
+          {
+            "Range": [
+              189,
+              213
+            ]
+          },
+          {
+            "Range": [
+              239,
+              241
+            ]
+          },
+          {
+            "Single": 322
+          }
+        ],
+        "mixed_line_ranges": [
+          {
+            "Single": 171
+          },
+          {
+            "Single": 173
+          },
+          {
+            "Single": 176
+          },
+          {
+            "Range": [
+              198,
+              199
+            ]
+          }
+        ],
+        "operations": [
+          {
+            "operation_id": "6a0ae9b0d283ac2081e42ba4",
+            "tool_type": "agent",
+            "tool_id": "Edit",
+            "line_ranges": [
+              {
+                "Single": 21
+              },
+              {
+                "Single": 55
+              },
+              {
+                "Range": [
+                  102,
+                  103
+                ]
+              },
+              {
+                "Range": [
+                  136,
+                  137
+                ]
+              },
+              {
+                "Single": 167
+              },
+              {
+                "Range": [
+                  169,
+                  178
+                ]
+              },
+              {
+                "Range": [
+                  189,
+                  213
+                ]
+              },
+              {
+                "Range": [
+                  239,
+                  241
+                ]
+              },
+              {
+                "Single": 322
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/main/java/org/apache/paimon/operation/BaseAppendFileStoreWrite.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              157,
+              158
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a0ae9b0d283ac2081e42ba4",
+            "tool_type": "agent",
+            "tool_id": "Edit",
+            "line_ranges": [
+              {
+                "Range": [
+                  157,
+                  158
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/main/java/org/apache/paimon/utils/SinkWriter.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              21,
+              23
+            ]
+          },
+          {
+            "Single": 25
+          },
+          {
+            "Single": 27
+          },
+          {
+            "Range": [
+              36,
+              38
+            ]
+          },
+          {
+            "Range": [
+              134,
+              170
+            ]
+          },
+          {
+            "Single": 175
+          },
+          {
+            "Single": 192
+          },
+          {
+            "Single": 215
+          },
+          {
+            "Range": [
+              267,
+              379
+            ]
+          }
+        ],
+        "mixed_line_ranges": [
+          {
+            "Single": 272
+          },
+          {
+            "Range": [
+              274,
+              275
+            ]
+          },
+          {
+            "Range": [
+              283,
+              284
+            ]
+          },
+          {
+            "Single": 287
+          },
+          {
+            "Single": 290
+          },
+          {
+            "Single": 296
+          },
+          {
+            "Single": 329
+          },
+          {
+            "Range": [
+              345,
+              350
+            ]
+          },
+          {
+            "Single": 353
+          },
+          {
+            "Single": 355
+          },
+          {
+            "Range": [
+              357,
+              367
+            ]
+          },
+          {
+            "Single": 372
+          }
+        ],
+        "operations": [
+          {
+            "operation_id": "6a0ae9b0d283ac2081e42ba4",
+            "tool_type": "agent",
+            "tool_id": "Edit",
+            "line_ranges": [
+              {
+                "Range": [
+                  21,
+                  23
+                ]
+              },
+              {
+                "Single": 25
+              },
+              {
+                "Single": 27
+              },
+              {
+                "Range": [
+                  36,
+                  38
+                ]
+              },
+              {
+                "Range": [
+                  134,
+                  170
+                ]
+              },
+              {
+                "Single": 175
+              },
+              {
+                "Single": 192
+              },
+              {
+                "Single": 215
+              },
+              {
+                "Range": [
+                  267,
+                  379
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/test/java/org/apache/paimon/append/AppendOnlyWriterTest.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Single": 49
+          },
+          {
+            "Single": 51
+          },
+          {
+            "Range": [
+              56,
+              59
+            ]
+          },
+          {
+            "Single": 61
+          },
+          {
+            "Single": 67
+          },
+          {
+            "Single": 90
+          },
+          {
+            "Range": [
+              840,
+              841
+            ]
+          },
+          {
+            "Range": [
+              894,
+              944
+            ]
+          }
+        ],
+        "mixed_line_ranges": [
+          {
+            "Single": 49
+          },
+          {
+            "Single": 902
+          },
+          {
+            "Single": 904
+          },
+          {
+            "Range": [
+              906,
+              907
+            ]
+          },
+          {
+            "Range": [
+              912,
+              915
+            ]
+          },
+          {
+            "Range": [
+              917,
+              919
+            ]
+          },
+          {
+            "Single": 928
+          },
+          {
+            "Single": 931
+          }
+        ],
+        "operations": [
+          {
+            "operation_id": "6a0ae9b0d283ac2081e42ba4",
+            "tool_type": "agent",
+            "tool_id": "Edit",
+            "line_ranges": [
+              {
+                "Single": 49
+              },
+              {
+                "Single": 51
+              },
+              {
+                "Range": [
+                  56,
+                  59
+                ]
+              },
+              {
+                "Single": 61
+              },
+              {
+                "Single": 67
+              },
+              {
+                "Single": 90
+              },
+              {
+                "Range": [
+                  840,
+                  841
+                ]
+              },
+              {
+                "Range": [
+                  894,
+                  944
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/test/java/org/apache/paimon/io/KeyValueFileReadWriteTest.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              298,
+              299
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a0ae9b0d283ac2081e42ba4",
+            "tool_type": "agent",
+            "tool_id": "Edit",
+            "line_ranges": [
+              {
+                "Range": [
+                  298,
+                  299
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "remote_transcripts": {
+    "1e5e423abdd0aa15": {
+      "tool": "trae",
+      "conversation_id": "6a06f68c1324f4fea0715816",
+      "session_id": "6a06f68c1324f4fea0715816",
+      "status": "remote_only",
+      "message": "Remote transcript resolution is not implemented yet for TRAE prompts."
+    }
+  }
+}
