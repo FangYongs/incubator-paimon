@@ -21,6 +21,9 @@ package org.apache.paimon.table.system;
 import org.apache.paimon.catalog.Identifier;
 import org.apache.paimon.data.BinaryString;
 import org.apache.paimon.data.GenericRow;
+import org.apache.paimon.data.InternalRow;
+import org.apache.paimon.io.DataFileMeta;
+import org.apache.paimon.io.DataFileMetaSerializer;
 import org.apache.paimon.predicate.In;
 import org.apache.paimon.predicate.LeafPredicate;
 import org.apache.paimon.predicate.Predicate;
@@ -29,6 +32,8 @@ import org.apache.paimon.schema.Schema;
 import org.apache.paimon.table.FileStoreTable;
 import org.apache.paimon.table.TableTestBase;
 import org.apache.paimon.table.source.ReadBuilder;
+import org.apache.paimon.table.source.StreamTableScan;
+import org.apache.paimon.table.source.TableRead;
 import org.apache.paimon.types.DataField;
 import org.apache.paimon.types.DataTypes;
 
@@ -153,7 +158,7 @@ public class FileKeyRangesTableTest extends TableTestBase {
         Identifier id =
                 identifier(TABLE_NAME + SYSTEM_TABLE_SPLITTER + FileKeyRangesTable.FILE_KEY_RANGES);
         FileKeyRangesTable t = (FileKeyRangesTable) catalog.getTable(id);
-        assertThat(t.rowType().getFieldCount()).isEqualTo(11);
+        assertThat(t.rowType().getFieldCount()).isEqualTo(12);
     }
 
     @Test
@@ -200,5 +205,72 @@ public class FileKeyRangesTableTest extends TableTestBase {
                                                 + "-"
                                                 + row.getInt(5)));
         return rows;
+    }
+
+    @Test
+    public void testStreamRead() throws Exception {
+        ReadBuilder readBuilder = fileKeyRangesTable.newReadBuilder();
+        StreamTableScan scan = readBuilder.newStreamScan();
+        TableRead read = readBuilder.newRead();
+
+        List<InternalRow> startBatch = new ArrayList<>();
+        read.createReader(scan.plan()).forEachRemaining(startBatch::add);
+        assertThat(startBatch.size()).isEqualTo(4);
+
+        write(table, GenericRow.of(3, 1, 50));
+
+        List<InternalRow> firstBatch = new ArrayList<>();
+        read.createReader(scan.plan()).forEachRemaining(firstBatch::add);
+        assertThat(firstBatch.size()).isEqualTo(1);
+
+        write(table, GenericRow.of(4, 1, 60));
+
+        List<InternalRow> secondBatch = new ArrayList<>();
+        read.createReader(scan.plan()).forEachRemaining(secondBatch::add);
+        assertThat(secondBatch.size()).isEqualTo(1);
+
+        write(table, GenericRow.of(5, 2, 70));
+
+        List<InternalRow> thirdBatch = new ArrayList<>();
+        read.createReader(scan.plan()).forEachRemaining(thirdBatch::add);
+        assertThat(thirdBatch.size()).isEqualTo(1);
+    }
+
+    @Test
+    public void testMetaBinary() throws Exception {
+        // Verify that the table has 12 fields now (including meta_binary at index 11)
+        assertThat(fileKeyRangesTable.rowType().getFieldCount()).isEqualTo(12);
+
+        DataFileMetaSerializer serializer = new DataFileMetaSerializer();
+
+        ReadBuilder rb = fileKeyRangesTable.newReadBuilder();
+        List<InternalRow> rows = new ArrayList<>();
+        rb.newRead().createReader(rb.newScan().plan()).forEachRemaining(rows::add);
+
+        assertThat(rows).isNotEmpty();
+
+        for (InternalRow row : rows) {
+            // Verify that meta_binary is not null (index 11)
+            assertThat(row.isNullAt(11)).isFalse();
+            byte[] metaBytes = row.getBinary(11);
+            assertThat(metaBytes).isNotNull();
+            assertThat(metaBytes.length).isGreaterThan(0);
+
+            // Deserialize it and verify that it matches other fields in the row
+            DataFileMeta meta = serializer.deserializeFromBytes(metaBytes);
+            assertThat(meta.fileName()).isNotNull();
+
+            // Verify that schema_id matches (index 4)
+            assertThat(meta.schemaId()).isEqualTo(row.getLong(4));
+
+            // Verify that level matches (index 5)
+            assertThat(meta.level()).isEqualTo(row.getInt(5));
+
+            // Verify that row_count matches (index 6)
+            assertThat(meta.rowCount()).isEqualTo(row.getLong(6));
+
+            // Verify that file_size matches (index 7)
+            assertThat(meta.fileSize()).isEqualTo(row.getLong(7));
+        }
     }
 }

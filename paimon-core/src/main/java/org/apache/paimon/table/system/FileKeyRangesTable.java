@@ -20,12 +20,15 @@ package org.apache.paimon.table.system;
 
 import org.apache.paimon.casting.CastExecutor;
 import org.apache.paimon.casting.CastExecutors;
+import org.apache.paimon.data.BinaryRow;
 import org.apache.paimon.data.BinaryString;
+import org.apache.paimon.data.GenericRow;
 import org.apache.paimon.data.InternalRow;
 import org.apache.paimon.data.LazyGenericRow;
 import org.apache.paimon.disk.IOManager;
 import org.apache.paimon.fs.FileIO;
 import org.apache.paimon.io.DataFileMeta;
+import org.apache.paimon.io.DataFileMetaSerializer;
 import org.apache.paimon.io.DataFilePathFactory;
 import org.apache.paimon.predicate.LeafPredicate;
 import org.apache.paimon.predicate.LeafPredicateExtractor;
@@ -41,6 +44,7 @@ import org.apache.paimon.table.source.InnerTableRead;
 import org.apache.paimon.table.source.InnerTableScan;
 import org.apache.paimon.table.source.ReadOnceTableScan;
 import org.apache.paimon.table.source.Split;
+import org.apache.paimon.table.source.StreamDataTableScan;
 import org.apache.paimon.table.source.TableRead;
 import org.apache.paimon.table.source.snapshot.SnapshotReader;
 import org.apache.paimon.types.BigIntType;
@@ -57,7 +61,6 @@ import org.apache.paimon.shade.guava30.com.google.common.collect.Iterators;
 
 import javax.annotation.Nullable;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -66,7 +69,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import static org.apache.paimon.catalog.Identifier.SYSTEM_TABLE_SPLITTER;
 
@@ -94,7 +96,9 @@ public class FileKeyRangesTable implements ReadonlyTable {
                             new DataField(7, "file_size_in_bytes", new BigIntType(false)),
                             new DataField(8, "min_key", SerializationUtils.newStringType(true)),
                             new DataField(9, "max_key", SerializationUtils.newStringType(true)),
-                            new DataField(10, "first_row_id", new BigIntType(true))));
+                            new DataField(10, "first_row_id", new BigIntType(true)),
+                            new DataField(
+                                    11, "meta_binary", SerializationUtils.newBytesType(true))));
 
     private final FileStoreTable storeTable;
 
@@ -125,6 +129,11 @@ public class FileKeyRangesTable implements ReadonlyTable {
     @Override
     public InnerTableScan newScan() {
         return new FileKeyRangesScan(storeTable);
+    }
+
+    @Override
+    public StreamDataTableScan newStreamScan() {
+        return storeTable.newStreamScan();
     }
 
     @Override
@@ -165,20 +174,38 @@ public class FileKeyRangesTable implements ReadonlyTable {
 
         @Override
         public Plan innerPlan() {
-            SnapshotReader snapshotReader = fileStoreTable.newSnapshotReader();
-            List<String> partitionKeys = fileStoreTable.partitionKeys();
-            RowType partitionType = fileStoreTable.schema().logicalPartitionType();
-            boolean hasResults =
-                    PartitionPredicateHelper.applyPartitionFilter(
-                            snapshotReader, partitionPredicate, partitionKeys, partitionType);
-            if (!hasResults) {
-                return Collections::emptyList;
+            InnerTableScan scan = fileStoreTable.newScan();
+            if (bucketPredicate != null) {
+                scan =
+                        scan.withBucketFilter(
+                                bucket -> bucketPredicate.test(GenericRow.of(null, bucket)));
+            }
+            if (levelPredicate != null) {
+                scan =
+                        scan.withLevelFilter(
+                                level ->
+                                        levelPredicate.test(
+                                                GenericRow.of(
+                                                        null, null, null, null, null, level)));
             }
 
-            return () ->
-                    snapshotReader.partitions().stream()
-                            .map(p -> new FilesTable.FilesSplit(p, bucketPredicate, levelPredicate))
-                            .collect(Collectors.toList());
+            if (partitionPredicate != null) {
+                // Get all partitions and apply predicate
+                SnapshotReader snapshotReader = fileStoreTable.newSnapshotReader();
+                List<String> partitionKeys = fileStoreTable.partitionKeys();
+                RowType partitionType = fileStoreTable.schema().logicalPartitionType();
+                boolean hasResults =
+                        PartitionPredicateHelper.applyPartitionFilter(
+                                snapshotReader, partitionPredicate, partitionKeys, partitionType);
+                if (!hasResults) {
+                    return Collections::emptyList;
+                }
+
+                List<BinaryRow> partitions = snapshotReader.partitions();
+                scan = scan.withPartitionFilter(partitions);
+            }
+
+            return scan.plan();
         }
     }
 
@@ -188,11 +215,14 @@ public class FileKeyRangesTable implements ReadonlyTable {
 
         private final FileStoreTable storeTable;
 
+        private final DataFileMetaSerializer dataFileMetaSerializer;
+
         private RowType readType;
 
         private FileKeyRangesRead(SchemaManager schemaManager, FileStoreTable fileStoreTable) {
             this.schemaManager = schemaManager;
             this.storeTable = fileStoreTable;
+            this.dataFileMetaSerializer = new DataFileMetaSerializer();
         }
 
         @Override
@@ -214,56 +244,50 @@ public class FileKeyRangesTable implements ReadonlyTable {
 
         @Override
         public RecordReader<InternalRow> createReader(Split split) {
-            if (!(split instanceof FilesTable.FilesSplit)) {
+            if (!(split instanceof DataSplit)) {
                 throw new IllegalArgumentException("Unsupported split: " + split.getClass());
             }
-            FilesTable.FilesSplit filesSplit = (FilesTable.FilesSplit) split;
-            List<Split> splits = filesSplit.splits(storeTable);
-            if (splits.isEmpty()) {
-                return new IteratorRecordReader<>(Collections.emptyIterator());
-            }
 
+            DataSplit dataSplit = (DataSplit) split;
             @SuppressWarnings("unchecked")
             CastExecutor<InternalRow, BinaryString> partitionCastExecutor =
                     (CastExecutor<InternalRow, BinaryString>)
                             CastExecutors.resolveToString(
                                     storeTable.schema().logicalPartitionType());
 
-            Function<Long, RowDataToObjectArrayConverter> keyConverters =
-                    new Function<Long, RowDataToObjectArrayConverter>() {
-                        final Map<Long, RowDataToObjectArrayConverter> keyConverterMap =
-                                new HashMap<>();
+            Function<Long, RowDataToObjectArrayConverter> keyConverters = createKeyConverters();
 
-                        @Override
-                        public RowDataToObjectArrayConverter apply(Long schemaId) {
-                            return keyConverterMap.computeIfAbsent(
-                                    schemaId,
-                                    k -> {
-                                        TableSchema dataSchema = schemaManager.schema(schemaId);
-                                        RowType keysType =
-                                                dataSchema.logicalTrimmedPrimaryKeysType();
-                                        return keysType.getFieldCount() > 0
-                                                ? new RowDataToObjectArrayConverter(
-                                                        dataSchema.logicalTrimmedPrimaryKeysType())
-                                                : new RowDataToObjectArrayConverter(
-                                                        dataSchema.logicalRowType());
-                                    });
-                        }
-                    };
+            Iterator<InternalRow> rows =
+                    Iterators.transform(
+                            dataSplit.dataFiles().iterator(),
+                            file -> toRow(dataSplit, partitionCastExecutor, keyConverters, file));
+            return buildReader(Collections.singletonList(rows).iterator());
+        }
 
-            List<Iterator<InternalRow>> iteratorList = new ArrayList<>();
-            for (Split dataSplit : splits) {
-                iteratorList.add(
-                        Iterators.transform(
-                                ((DataSplit) dataSplit).dataFiles().iterator(),
-                                file ->
-                                        toRow(
-                                                (DataSplit) dataSplit,
-                                                partitionCastExecutor,
-                                                keyConverters,
-                                                file)));
-            }
-            Iterator<InternalRow> rows = Iterators.concat(iteratorList.iterator());
+        private Function<Long, RowDataToObjectArrayConverter> createKeyConverters() {
+            return new Function<Long, RowDataToObjectArrayConverter>() {
+                final Map<Long, RowDataToObjectArrayConverter> keyConverterMap = new HashMap<>();
+
+                @Override
+                public RowDataToObjectArrayConverter apply(Long schemaId) {
+                    return keyConverterMap.computeIfAbsent(
+                            schemaId,
+                            k -> {
+                                TableSchema dataSchema = schemaManager.schema(schemaId);
+                                RowType keysType = dataSchema.logicalTrimmedPrimaryKeysType();
+                                return keysType.getFieldCount() > 0
+                                        ? new RowDataToObjectArrayConverter(
+                                                dataSchema.logicalTrimmedPrimaryKeysType())
+                                        : new RowDataToObjectArrayConverter(
+                                                dataSchema.logicalRowType());
+                            });
+                }
+            };
+        }
+
+        private RecordReader<InternalRow> buildReader(
+                Iterator<Iterator<InternalRow>> iteratorList) {
+            Iterator<InternalRow> rows = Iterators.concat(iteratorList);
             if (readType != null) {
                 rows =
                         Iterators.transform(
@@ -318,7 +342,14 @@ public class FileKeyRangesTable implements ReadonlyTable {
                                                         keyConverters
                                                                 .apply(file.schemaId())
                                                                 .convert(file.maxKey()))),
-                        file::firstRowId
+                        file::firstRowId,
+                        () -> {
+                            try {
+                                return dataFileMetaSerializer.serializeToBytes(file);
+                            } catch (Exception e) {
+                                throw new RuntimeException("Failed to serialize DataFileMeta", e);
+                            }
+                        }
                     };
 
             return new LazyGenericRow(fields);
