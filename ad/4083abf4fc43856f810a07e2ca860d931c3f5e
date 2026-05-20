@@ -1,0 +1,244 @@
+paimon-common/src/main/java/org/apache/paimon/globalindex/FileMetaBasedGlobalIndexResult.java
+  1e5e423abdd0aa15 23-33 gitai:{"mixed_line_ranges":[{"Single":23}],"operations":[{"operation_id":"6a0d19cbd283ac2081e42d60","tool_type":"agent","tool_id":"SearchReplace","line_ranges":[{"Range":[23,33]}]}]}
+paimon-common/src/main/java/org/apache/paimon/globalindex/GlobalIndexResult.java
+  1e5e423abdd0aa15 21-35,37 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a0d19cbd283ac2081e42d60","tool_type":"agent","tool_id":"SearchReplace","line_ranges":[{"Range":[21,35]},{"Single":37}]}]}
+paimon-core/src/main/java/org/apache/paimon/table/source/DataTableBatchScan.java
+  1e5e423abdd0aa15 22-29,31,42,48,50,53,68-69,113-119,122-125,146-198 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a0d19cbd283ac2081e42d60","tool_type":"agent","tool_id":"SearchReplace","line_ranges":[{"Range":[22,29]},{"Single":31},{"Single":42},{"Single":48},{"Single":50},{"Single":53},{"Range":[68,69]},{"Range":[113,119]},{"Range":[122,125]},{"Range":[146,198]}]}]}
+paimon-core/src/test/java/org/apache/paimon/table/source/DataTableBatchScanTest.java
+  1e5e423abdd0aa15 1-179 gitai:{"mixed_line_ranges":[],"operations":[{"operation_id":"6a0d19cbd283ac2081e42d60","tool_type":"agent","tool_id":"SearchReplace","line_ranges":[{"Range":[1,179]}]}]}
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "ad4083abf4fc43856f810a07e2ca860d931c3f5e",
+  "prompts": {
+    "1e5e423abdd0aa15": {
+      "agent_id": {
+        "tool": "trae",
+        "id": "6a06f68c1324f4fea0715816",
+        "model": "glm-5.1__dev"
+      },
+      "human_author": "FangYongs <zjureel@gmail.com>",
+      "messages": [],
+      "total_additions": 420,
+      "total_deletions": 127,
+      "accepted_lines": 287,
+      "overriden_lines": 1
+    }
+  },
+  "attestation_metadata": {
+    "paimon-common/src/main/java/org/apache/paimon/globalindex/FileMetaBasedGlobalIndexResult.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              23,
+              33
+            ]
+          }
+        ],
+        "mixed_line_ranges": [
+          {
+            "Single": 23
+          }
+        ],
+        "operations": [
+          {
+            "operation_id": "6a0d19cbd283ac2081e42d60",
+            "tool_type": "agent",
+            "tool_id": "SearchReplace",
+            "line_ranges": [
+              {
+                "Range": [
+                  23,
+                  33
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-common/src/main/java/org/apache/paimon/globalindex/GlobalIndexResult.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              21,
+              35
+            ]
+          },
+          {
+            "Single": 37
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a0d19cbd283ac2081e42d60",
+            "tool_type": "agent",
+            "tool_id": "SearchReplace",
+            "line_ranges": [
+              {
+                "Range": [
+                  21,
+                  35
+                ]
+              },
+              {
+                "Single": 37
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/main/java/org/apache/paimon/table/source/DataTableBatchScan.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              22,
+              29
+            ]
+          },
+          {
+            "Single": 31
+          },
+          {
+            "Single": 42
+          },
+          {
+            "Single": 48
+          },
+          {
+            "Single": 50
+          },
+          {
+            "Single": 53
+          },
+          {
+            "Range": [
+              68,
+              69
+            ]
+          },
+          {
+            "Range": [
+              113,
+              119
+            ]
+          },
+          {
+            "Range": [
+              122,
+              125
+            ]
+          },
+          {
+            "Range": [
+              146,
+              198
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a0d19cbd283ac2081e42d60",
+            "tool_type": "agent",
+            "tool_id": "SearchReplace",
+            "line_ranges": [
+              {
+                "Range": [
+                  22,
+                  29
+                ]
+              },
+              {
+                "Single": 31
+              },
+              {
+                "Single": 42
+              },
+              {
+                "Single": 48
+              },
+              {
+                "Single": 50
+              },
+              {
+                "Single": 53
+              },
+              {
+                "Range": [
+                  68,
+                  69
+                ]
+              },
+              {
+                "Range": [
+                  113,
+                  119
+                ]
+              },
+              {
+                "Range": [
+                  122,
+                  125
+                ]
+              },
+              {
+                "Range": [
+                  146,
+                  198
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "paimon-core/src/test/java/org/apache/paimon/table/source/DataTableBatchScanTest.java": [
+      {
+        "hash": "1e5e423abdd0aa15",
+        "line_ranges": [
+          {
+            "Range": [
+              1,
+              179
+            ]
+          }
+        ],
+        "mixed_line_ranges": [],
+        "operations": [
+          {
+            "operation_id": "6a0d19cbd283ac2081e42d60",
+            "tool_type": "agent",
+            "tool_id": "SearchReplace",
+            "line_ranges": [
+              {
+                "Range": [
+                  1,
+                  179
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "remote_transcripts": {
+    "1e5e423abdd0aa15": {
+      "tool": "trae",
+      "conversation_id": "6a06f68c1324f4fea0715816",
+      "session_id": "6a06f68c1324f4fea0715816",
+      "status": "remote_only",
+      "message": "Remote transcript resolution is not implemented yet for TRAE prompts."
+    }
+  }
+}
